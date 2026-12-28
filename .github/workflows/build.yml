@@ -41,7 +41,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "layout/Library/Application Support/Chess"
-          gh release download maia-model --repo "${{ github.repository }}" --pattern "maia3_5m.mlpackage.zip" --output model.zip
+          if ! gh release download maia-model --repo "${{ github.repository }}" --pattern "maia3_5m.mlpackage.zip" --output model.zip 2>/dev/null; then
+            echo "Not found in fork, trying upstream epic0001/chess-assistant..."
+            gh release download maia-model --repo "epic0001/chess-assistant" --pattern "maia3_5m.mlpackage.zip" --output model.zip
+          fi
           unzip -q model.zip -d "layout/Library/Application Support/Chess"
           chmod -R a+rX "layout/Library/Application Support/Chess"
           find "layout/Library/Application Support/Chess" -maxdepth 2 -print
