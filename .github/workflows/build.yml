@@ -68,6 +68,10 @@ jobs:
 
           ls -la maia_mfst.json maia_model.bin maia_wghts.bin
 
+      - name: Fix Homebrew OpenSSL conflict
+        run: |
+          brew unlink openssl@1.1 || true
+
       - name: Setup Theos
         uses: beerpiss/theos-action@v1
         with:
