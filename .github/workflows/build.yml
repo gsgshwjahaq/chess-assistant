@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-15
 
     steps:
       - name: Checkout
@@ -71,6 +71,8 @@ jobs:
       - name: Fix Homebrew OpenSSL conflict
         run: |
           brew unlink openssl@1.1 || true
+          brew uninstall --ignore-dependencies openssl@1.1 || true
+          brew link --overwrite openssl@3 || true
 
       - name: Setup Theos
         uses: beerpiss/theos-action@v1
