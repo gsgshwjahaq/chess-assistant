@@ -17,19 +17,22 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - uses: actions/checkout@v4
 
       - name: Install dpkg-dev
-        run: sudo apt-get update && sudo apt-get install -y dpkg-dev
+        run: |
+          if ! command -v dpkg-scanpackages >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y dpkg-dev
+          fi
 
       - name: Collect deb from latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p site/debs
-          gh release download latest --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir site/debs --clobber
+          gh release download latest --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir site/debs --clobber || true
           ls -la site/debs
 
       - name: Build APT index
